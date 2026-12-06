@@ -1,84 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
-    <body>
 
-        <div class="header-wrapper">
-            <div class="header-left-wrapper">
-                <div class="title-wrapper">
-                    <h1 class="title">
-                        <span class="recipe-number">{{ recipeNumber }}</span>{{ data.name }}
-                    </h1>
-                </div>
-                {% if data.description != "" %}
-                <div class="description">{{ data.description }}</div>
-                {% endif %}
-            </div>
-            <div class="main-image-wrapper">
-                <img src="{{ image }}">
-            </div>
+<body>
+
+    <div class="header-wrapper">
+        <div class="title-wrapper">
+            <h1 class="title">
+                {{ data.name }}
+            </h1>
         </div>
 
         <div class="time-section-wrapper">
-            {% if data.totalTime|string() != 'None'|string() and data.totalTime|string() != '' %}
+            {% if data.recipeServings|int(0) >0 %}
             <div class="time-wrapper">
-                <h3 class="time-wrapper-title">Total Time:</h3>
-                <span class="time">{{ data.totalTime }}</span>
+                <h3 class="time-wrapper-title">Servings</h3>
+                <span class="time">{{ data.recipeServings|int() }}</span>
             </div>
             {% endif %}
+            {% if data.recipeYieldQuantity|int(0) >0 %}
+            <div class="time-wrapper">
+                <h3 class="time-wrapper-title">Yield</h3>
+                <span class="time">{{ data.recipeYieldQuantity|int() }} {{ data.recipeYield }}</span>
+            </div>
+            {% endif %}
+
             {% if data.prepTime|string() != 'None'|string() and data.prepTime|string() != '' %}
             <div class="time-wrapper">
-                <h3 class="time-wrapper-title">Prep Time:</h3>
+                <h3 class="time-wrapper-title">Prep</h3>
                 <span class="time">{{ data.prepTime }}</span>
+            </div>
+            {% endif %}
+            {% if data.prepTimeSeconds|int(0) >0%}
+            <div class="time-wrapper">
+                <h3 class="time-wrapper-title">Total</h3>
+                <span class="time">{{ readable_duration(data.prepTimeSeconds|int(0)) }}</span>
             </div>
             {% endif %}
             {% if data.performTime|string() != 'None'|string() and data.performTime|string() != '' %}
             <div class="time-wrapper">
-                <h3 class="time-wrapper-title">Cook Time:</h3>
+                <h3 class="time-wrapper-title">Cook</h3>
                 <span class="time">{{ data.performTime }}</span>
             </div>
             {% endif %}
-        </div>
-
-        <div class="content-wrapper">
-            <div class="ingredient-column-wrapper">
-                <h2>Ingredients</h2>
-                <div class="ingredients-wrapper">
-                    {% for ingredient in data.recipeIngredient %}
-                        {% if ingredient.title|string() != "None"|string() and ingredient.title|string() != '' %}
-                        <h4 class="ingredient-title">{{ ingredient.title }}</h4>
-                        {% endif %}
-                        <div class="ingredient-item">{{ convertDecimalToFractionString(ingredient.quantity) }} {{ pluralizeUnit(ingredient.quantity, ingredient.unit) }} {{ pluralizeIngredient(ingredient.quantity, ingredient.unit, ingredient.food.name) }}{{ getIngredientNoteAppend(ingredient) }}{{ ingredient.note }}</div>
-                    {% endfor %}
-                </div>
+            {% if data.performTimeSeconds|int(0) >0%}
+            <div class="time-wrapper">
+                <h3 class="time-wrapper-title">Total</h3>
+                <span class="time">{{ readable_duration(data.performTimeSeconds|int(0)) }}</span>
             </div>
-            <div class="step-column-wrapper">
-                <h2>Steps</h2>
-                <div class="steps-wrapper">
-                    {% for step in data.recipeInstructions %}
-                        {% if step.title != "" %}
-                        <div class="step-title">{{ step.title }}</div>
-                        {% endif %}
-                        <div class="step-text-wrapper">
-                            <div class="step-number">{{ loop.index }}.</div>
-                            <div class="step-text"> {{ step.text }}</div>
-                        </div>
-                    {% endfor %}
-                    </div>
+            {% endif %}
+            {% if data.totalTime|string() != 'None'|string() and data.totalTime|string() != '' %}
+            <div class="time-wrapper">
+                <h3 class="time-wrapper-title">Total</h3>
+                <span class="time">{{ data.totalTime }}</span>
             </div>
-
-        </div>
-        <div class="notes-wrapper">
-            {% if data.notes|length > 0 %}
-            <h2>Notes</h2>
-                {% for note in data.notes %}
-                <div class="note-title-wrapper">
-                    {{ note.title }}
-                </div>
-                <div class="note-text-wrapper">
-                    {{ note.text | replace("\n", "<br>")  }}
-                </div>
-                {% endfor %}
+            {% endif %}
+            {% if data.totalTimeSeconds|int(0) >0%}
+            <div class="time-wrapper">
+                <h3 class="time-wrapper-title">Total</h3>
+                <span class="time">{{ readable_duration(data.totalTimeSeconds|int(0)) }}</span>
+            </div>
             {% endif %}
         </div>
-    </body>
+
+        <div class="divider"></div>
+        {% if data.image|string() != 'None' %}
+        <div class="main-image-wrapper">
+            <img src="{{ image }}">
+        </div>
+        {% endif %}
+
+        {% if data.description != "" %}
+        <div class="description">{{ data.description }}</div>
+        {% endif %}
+
+    </div>
+
+
+    <div class="content-wrapper">
+        <div class="ingredient-column-wrapper">
+            <h2>Ingredients</h2>
+            <div class="ingredients-wrapper">
+                {% for ingredient in data.recipeIngredient %}
+                {% if ingredient.title|string() != "None"|string() and ingredient.title|string() != '' %}
+                <h4 class="ingredient-title">{{ ingredient.title }}</h4>
+                {% endif %}
+                <div class="ingredient-item-wrapper">
+                    <div class="ingredient-bullet">&bull;</div>
+                    <div class="ingredient-item"><b>{{ convertDecimalToFractionString(ingredient.quantity) }} {{
+                            pluralizeUnit(ingredient.quantity, ingredient.unit) }}</b> {{
+                        pluralizeIngredient(ingredient.quantity,
+                        ingredient.unit, ingredient.food.name) }}{{ getIngredientNoteAppend(ingredient) }}{{
+                        ingredient.note
+                        }}</div>
+                </div>
+
+                {% endfor %}
+            </div>
+        </div>
+        <div class="step-column-wrapper">
+            <h2>Instructions</h2>
+            <div class="steps-wrapper">
+                {% for step in data.recipeInstructions %}
+                {% if step.title != "" %}
+                <div class="step-title">{{ step.title }}</div>
+                {% endif %}
+                <div class="step-text-wrapper">
+                    <div class="step-number">{{ loop.index }}.</div>
+                    <div class="step-text"> {{ step.text }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+    <!-- <div class="notes-wrapper">
+        {% if data.notes|length > 0 %}
+        <h2>Notes</h2>
+        {% for note in data.notes %}
+        <div class="note-title-wrapper">
+            {{ note.title }}
+        </div>
+        <div class="note-text-wrapper">
+            {{ note.text | replace("\n", "<br>") }}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div> -->
+</body>
+
 </html>

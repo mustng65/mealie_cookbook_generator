@@ -89,6 +89,17 @@ def pluralizeIngredient(quantity, unit, ingredientName):
     else:
         return ingredientName
 
+def readable_duration(seconds):
+    days, rem = divmod(seconds, 86400)    # 86400 seconds in a day
+    hours, rem = divmod(rem, 3600)        # 3600 seconds in an hour
+    minutes, secs = divmod(rem, 60)
+
+    parts = []
+    for value, name in ((days, 'day'), (hours, 'hour'), (minutes, 'min'), (secs, 'second')):
+        if value:
+            parts.append(f"{value} {name}{'s' if value != 1 else ''}")
+    return ', '.join(parts) or '0 seconds'
+
 # ORGANIZATIONAL DATA ====================================================================
 def generateCategoryCache():
     cache = {}
@@ -659,6 +670,7 @@ if __name__ == "__main__":
     recipeTemplate.globals['getIngredientNoteAppend'] = getIngredientNoteAppend
     recipeTemplate.globals['pluralizeUnit'] = pluralizeUnit
     recipeTemplate.globals['pluralizeIngredient'] = pluralizeIngredient
+    recipeTemplate.globals['readable_duration'] = readable_duration
     sectionTemplate = templateEnv.get_template("section_template.html")
     sectionTemplate.globals['getRecipeName'] = getRecipeName
     sectionTemplate.globals['getRecipeNumber'] = getRecipeNumber

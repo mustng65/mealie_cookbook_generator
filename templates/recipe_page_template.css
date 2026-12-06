@@ -26,53 +26,52 @@
     src: url("../fonts/Century\ Regular.ttf");
 }
 
+@font-face {
+    font-family: "Lucida Grande";
+    src: url("../fonts/Lucida\ Grande.ttf");
+}
+
 body {
-    margin: 1px;
+    margin: 10px;
     font-size: 1em;
-    font-family: "Century Regular";
+    font-family: "Lucida Grande";
 }
 
 .header-wrapper {
     display: flex;
-}
-
-.header-left-wrapper {
-    padding-left: 3em;
-    width: 70%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .title-wrapper {
     width: 100%;
-    padding-top: 2em;
-}
-
-.recipe-number {
-    font-size: 2.7em;
-    margin-right: .1em;
-    font-family: "Bodoni 72";
-
+    padding-top: 1em;
 }
 
 .title {
-    font-size: 2.5em;
-    font-family: "Apple Chancery";
+    font-size: 2em;
     margin: 0em;
-    width: min-content;
     line-height: 1.5em;
-    padding-right: 1em;
+}
+
+.divider {
+    width: 100%;
+    border-bottom: 1px solid rgb(148, 148, 148);
+    margin-top: .25em;
+    margin-bottom: .5em;
 }
 
 .description {
-    width: 100%;
-    margin-top: 2em;
+    width: 95%;
+    margin-top: 5px;
+    font-style: italic;
+    color: rgb(131, 131, 131);
 }
 
 .main-image-wrapper {
-    padding: 10px;
-    padding-right: 2em;
-    padding-top: 3em;
-    width: 30%;
-    height: 15em;
+    width: 95%;
+    height: 240px;
     text-align: center;
 }
 
@@ -89,48 +88,52 @@ img {
     display: flex;
     margin: 0px;
     font-size: 1em;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 20px;
+    align-items: center;
     height: 1em;
-    margin-top: -.3em;
+    width: 100%;
 }
 
 .time-wrapper {
-    display: inline-flex;
-    align-items: center;   
-    vertical-align: top;
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
     margin-top: 0em;
 }
 
 .time-wrapper-title {
-    font-family: "Bodoni 72 Oldstyle";
-    font-weight: bold;
-    font-size: 1em;
-    margin-top: 0em;
-    margin-bottom: 0em;
+    font-size: .6em;
+    color: rgb(153, 153, 153);
+    text-transform: uppercase;
+    letter-spacing: .1em;
 }
 
 .time {
-    margin-left: 4px;
-    margin-right: 8px;
-    margin-top: 0em;
-    font-size: 1em;
+    font-size: .75em;
+    width: 115px;
 }
 
 .content-wrapper {
     display: flex;
+    gap: 1.5em;
+    margin-top: 1em;
+    --item-font-size: .8em;
 }
 
 .content-wrapper h2 {
-    font-family: "Bodoni 72 Oldstyle";
-    font-weight: bold;
-    margin-top: .7em;
+    margin-top: .5em;
+    text-transform: uppercase;
+    font-size: .80em;
+    border-bottom: 1px solid rgb(148, 148, 148);
+    font-weight: lighter;
+    letter-spacing: .2em;
 }
 
 .ingredient-column-wrapper {
-    margin-left: 3em;
-    margin-right: 1em;
     width: 30%;
 }
+
 
 .step-column-wrapper {
     width: 70%;
@@ -147,15 +150,27 @@ img {
 }
 
 .ingredient-title {
-    font-family: "Bodoni 72 Oldstyle";
     font-weight: bold;
     margin-top: .6em;
     margin-bottom: .4em;
+    font-size: .75em;
+}
+
+.ingredient-bullet {
+    text-align: top;
+    font-size: var(--item-font-size);
 }
 
 .ingredient-item {
-    text-indent : -1.3em ;
-    margin-left :  1.3em ;
+    text-indent: -1.3em;
+    margin-left: 1.3em;
+    font-size: var(--item-font-size);
+}
+
+.ingredient-item-wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 0.2em;
 }
 
 .step-title {
@@ -169,6 +184,7 @@ img {
 .step-text-wrapper {
     display: flex;
     flex-direction: row;
+    font-size: var(--item-font-size);
 }
 
 .step-number {
@@ -205,8 +221,7 @@ img {
     margin-bottom: .5em;
 }
 
-.note-text-wrapper {
-}
+.note-text-wrapper {}
 
 sup {
     font-size: .6em;
