@@ -3,6 +3,7 @@
     <body>
         <h1>{{ title }}</h1>
         <div class="toc-wrapper">
+            {% if staticPageCatalog %}
             <h2 class="categoryHeader">Reference</h2>
             {% for staticPage in staticPageCatalog %}
                 <div class="line-wrapper">
@@ -11,6 +12,7 @@
                     <br>
                 </div>
             {% endfor %}
+            {% endif %}
             {% for category in categoryManifest %}
                 <h2 class="categoryHeader">{{ getCategoryName(category) }}</h2>
                 {% for recipe in categoryManifest[category] %}
@@ -22,7 +24,6 @@
                 {% endfor %}
             {% endfor %}
             {% for cookbook in cookbookManifest %}
-                <h2 class="categoryHeader">{{ getCookbookName(cookbook) }}</h2>
                 {% for recipe in cookbookManifest[cookbook] %}
                     <div class="line-wrapper">
                         <div class="recipe-name">{{ getRecipeName(recipe) }}</div>

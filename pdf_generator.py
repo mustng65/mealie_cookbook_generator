@@ -194,7 +194,7 @@ def fetchAllCookbooksWithData():
     return listData
 
 def fetchAllCookbookRecipesWithData(cookbookId):
-    url = "{}/api/recipes?perPage=-1&loadFood=false&cookbook={}".format(MEALIE_URL, cookbookId)
+    url = "{}/api/recipes?orderBy=name&orderDirection=asc&perPage=-1&loadFood=false&cookbook={}".format(MEALIE_URL, cookbookId)
     response = requests.get(url, headers=authHeader)
     listData = response.json()
     dictConvert = {}
@@ -320,8 +320,8 @@ def renderDedicationHTML(dedicationText):
     sourceHtml = dedicationTemplate.render(dedication=dedicationText)
     return sourceHtml
 
-def renderToCHTML():
-    sourceHtml = tocTemplate.render(title="Contents", 
+def renderToCHTML(title="Contents"):
+    sourceHtml = tocTemplate.render(title=title, 
                                     categoryManifest=globalCategoryManifest,
                                     staticPageCatalog=globalStaticCatalog,
                                     cookbookManifest=globalCookbookManifest)
@@ -417,8 +417,8 @@ def generateDedicationPDF(dedicationText):
     convertHtmlToPdf(outputHTMLFilename, stylesFilename, outputPDFFilename)
     return
 
-def generateToCPDF():
-    renderedHTML = renderToCHTML()
+def generateToCPDF(title="Contents"):
+    renderedHTML = renderToCHTML(title)
     outputPDFFilename = "output//toc.pdf"
     outputHTMLFilename = "output//toc.html"
     stylesFilename = "templates//toc_template.css"
@@ -808,7 +808,7 @@ if __name__ == "__main__":
         if DEDICATION != None and DEDICATION != "":
             generateDedicationPDF(DEDICATION)
 
-        generateToCPDF()
+        generateToCPDF(getCookbookName(cookbookSlug))
 
         print("Cookbook: " + cookbookSlug)
         for recipeSlug in globalCookbookManifest[cookbookSlug]:
