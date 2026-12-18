@@ -21,6 +21,14 @@
                     </div>
                 {% endfor %}
             {% endfor %}
+            <h2 class="categoryHeader">Cookbook</h2>
+            {% for recipe in cookbookManifest['cookbook'] %}
+                <div class="line-wrapper">
+                    <div class="recipe-name">{{ getRecipeName(recipe) }}</div>
+                    <div class="recipe-number">{{ getRecipeNumber(recipe) }}</div>
+                    <br>
+                </div>
+            {% endfor %}
         </div>
         
     </body>

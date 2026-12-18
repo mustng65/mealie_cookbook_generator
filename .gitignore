@@ -5,6 +5,7 @@ recipe_book_preview.pdf
 .DS_Store
 .vscode
 recipeCache.json
+cookbookCache.json
 ingredientsForIndex.txt
 bran-muffin-api-response.json
 dedication.txt

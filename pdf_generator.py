@@ -142,6 +142,12 @@ def dumpGlobalRecipeData():
     recipeCacheFile.close()
     return
 
+def dumpGlobalCookbookData():
+    cookbookCacheFile = open("cookbookCache.json", "w")
+    cookbookCacheFile.write(json.dumps(globalCookbookCache))
+    cookbookCacheFile.close()
+    return
+
 def dumpRecipeData(slug, data):
     file = open(slug+".json","w")
     file.write(json.dumps(data))
@@ -168,6 +174,30 @@ def fetchAllRecipesWithData():
     listData["items"] = dictConvert
     return listData
 
+# COOKBOOK DATA ============================================================================
+def getCookbookId(cookbookSlug):
+    for cookbook in globalCookbookCache.get("items"):
+        if cookbook.get("slug") == cookbookSlug:
+            return cookbook.get("id")
+    return None
+
+def fetchAllCookbooksWithData():
+    url = "{}/api/households/cookbooks?orderDirection=desc&page=1&perPage=50".format(MEALIE_URL)
+    response = requests.get(url, headers=authHeader)
+    listData = response.json()
+    return listData
+
+def fetchAllCookbookRecipesWithData(cookbookId):
+    url = "{}/api/recipes?perPage=-1&loadFood=false&cookbook={}".format(MEALIE_URL, cookbookId)
+    response = requests.get(url, headers=authHeader)
+    listData = response.json()
+    dictConvert = {}
+    for recipe in listData.get("items"):
+        if not shouldRemoveTaggedRecipe(recipe) and recipeHasDesiredCategories(recipe):
+            fullRecipeData = fetchRecipeData(recipe.get("slug"))
+            dictConvert[fullRecipeData["slug"]] = fullRecipeData
+    listData["items"] = dictConvert
+    return listData
 
 # FILTERING GLOBAL DATA =========================================================================
 def shouldRemoveTaggedRecipe(recipeObject):
@@ -285,7 +315,10 @@ def renderDedicationHTML(dedicationText):
     return sourceHtml
 
 def renderToCHTML():
-    sourceHtml = tocTemplate.render(title="Contents", categoryManifest=globalCategoryManifest,staticPageCatalog=globalStaticCatalog)
+    sourceHtml = tocTemplate.render(title="Contents", 
+                                    categoryManifest=globalCategoryManifest,
+                                    staticPageCatalog=globalStaticCatalog,
+                                    cookbookManifest=globalCookbookManifest)
     return sourceHtml
 
 def renderIndexHTML():
@@ -419,7 +452,7 @@ def generateSingleRecipePage(recipeSlug, recipeNumber=123):
 
 
 # COMBINING PDFs =========================================================================
-def combinePDFs():
+def combinePDFs(useCookbookManifest=False, cookbookSlug=''):
     #merger = PdfFileMerger()
     merger = PdfMerger()
     merger.append("output//title.pdf")
@@ -431,15 +464,20 @@ def combinePDFs():
         merger.append("output//substitutions.pdf")
         merger.append("output//unit_conversions.pdf")
         merger.append("output//sous_vide.pdf")
-    for categorySlug in globalCategoryManifest:
-        print("Combining PDFs for category: {}".format(categorySlug))
-        sectionFileName = "output//{}.pdf".format(categorySlug)
-        merger.append(sectionFileName)
-        for recipe in globalCategoryManifest[categorySlug]:
-            recipeFileName = "output//{}//{}.pdf".format(categorySlug, recipe)
+    if useCookbookManifest:
+        for recipeSlug in globalCookbookManifest['cookbook']:
+            recipeFileName = "output//{}//{}.pdf".format(cookbookSlug, recipeSlug)
             merger.append(recipeFileName)
+    else:
+        for categorySlug in globalCategoryManifest:
+            print("Combining PDFs for category: {}".format(categorySlug))
+            sectionFileName = "output//{}.pdf".format(categorySlug)
+            merger.append(sectionFileName)
+            for recipe in globalCategoryManifest[categorySlug]:
+                recipeFileName = "output//{}//{}.pdf".format(categorySlug, recipe)
+            merger.append(recipeFileName)
+
     merger.append("output//index.pdf")
-        
     merger.write("recipe_book_preview.pdf")
     merger.close()
 
@@ -467,6 +505,18 @@ def buildCategoryManifest(categories):
             setRecipeNumber(recipeSlug, recipeNumber)
             recipeNumber += 1
     return manifest
+
+def buildCookbookManifest():
+    # Build list from categories
+    recipeNumber = 1
+    manifest = {}
+    manifest['cookbook'] = []
+    for recipe in globalRecipeCache.get("items"):
+        recipeSlug = recipe
+        manifest['cookbook'].append(recipeSlug)
+        setRecipeNumber(recipeSlug, recipeNumber)
+        recipeNumber += 1
+    return manifest    
 
 def recipeInCategoryManifest(recipeName):
     for categorySlug in globalCategoryManifest:
@@ -505,6 +555,9 @@ def buildIndexCatalog():
     for categorySlug in globalCategoryManifest:
         for recipeSlug in globalCategoryManifest[categorySlug]:
             catalog[recipeSlug] = "r"
+
+    for recipeSlug in globalCookbookManifest['cookbook']:
+        catalog[recipeSlug] = "r"
 
     for tag in globalTagManifest:
         for recipeSlug in globalTagManifest[tag]:
@@ -638,6 +691,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-t", "--tag")
     parser.add_argument("-c", "--categories", nargs="+")
+    parser.add_argument("-b", "--cookbook", nargs="+")
     parser.add_argument("-i", "--indexIgnoreTags", nargs="+")
     parser.add_argument("--removeTags", nargs="+")
     parser.add_argument("-f", "--foods", nargs="+")
@@ -658,6 +712,8 @@ if __name__ == "__main__":
     globalCategoryManifest = {}
     globalIngredientManifest = {}
     globalTagManifest = {}
+    globalCookbookManifest = {}
+    globalCookbookCache = {}
     globalIndexCatalog = {}
     globalStaticCatalog = {}
     
@@ -717,6 +773,54 @@ if __name__ == "__main__":
         generateSubstitutionsPDF(intToRoman(2))
         generateUnitConversionsPDF(intToRoman(3))
         generateSousVidePDF(intToRoman(4))
+    elif args.cookbook:
+        print("Building caches...")
+        globalCookbookCache = fetchAllCookbooksWithData()
+        dumpGlobalCookbookData()
+
+        cookbookSlug = args.cookbook[0]
+        cookbookId = getCookbookId(cookbookSlug)
+        
+        if cookbookId is None:
+            print("Cookbook not found: {}".format(cookbookSlug))
+            exit(1)
+
+        globalRecipeCache = fetchAllCookbookRecipesWithData(cookbookId)
+        dumpGlobalRecipeData()
+
+        globalCookbookManifest = buildCookbookManifest()
+
+        generateTitlePDF()
+
+        # if args.static_pages:
+        #     generateSpiceUsesPDF(globalStaticCatalog['Herb Uses'])
+        #     generateSubstitutionsPDF(globalStaticCatalog['Substitutions'])
+        #     generateUnitConversionsPDF(globalStaticCatalog['Unit Conversions'])
+        #     generateSousVidePDF(globalStaticCatalog['Sous Vide Times'])
+
+        if DEDICATION != None and DEDICATION != "":
+            generateDedicationPDF(DEDICATION)
+
+        generateToCPDF()
+
+        print("Cookbook: " + cookbookSlug)
+        for recipeSlug in globalCookbookManifest['cookbook']:
+            # generateSectionHeaderPDF(cookbookSlug)
+            print("  Recipe: " + recipeSlug)
+            getRecipeAndConvertToPDF(recipeSlug, cookbookSlug, getRecipeNumber(recipeSlug))
+        
+        # if args.foods:
+        #     globalIngredientManifest = buildIngredientManifest(args.foods)
+        # elif args.foodFile:
+        #     globalIngredientManifest = buildIngredientManifest(readFoodsFromFile("ingredientsForIndex.txt"))
+        # else:
+        #     globalIngredientManifest = buildIngredientManifest([])
+
+        print("Building Index")
+        globalIndexCatalog = buildIndexCatalog()
+        generateIndexPDF()
+        
+        combinePDFs(True, cookbookSlug)
     elif args.categories:
 
         print("Building caches...")
