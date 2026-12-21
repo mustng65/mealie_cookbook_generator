@@ -17,12 +17,12 @@
                 <span class="time">{{ data.recipeServings|int() }}</span>
             </div>
             {% endif %}
-            {% if data.recipeYieldQuantity|int(0) >0 %}
+            <!-- {% if data.recipeYield != "servings" and data.recipeYieldQuantity|int(0) >0 %}
             <div class="time-wrapper">
                 <h3 class="time-wrapper-title">Yield</h3>
                 <span class="time">{{ data.recipeYieldQuantity|int() }} {{ data.recipeYield }}</span>
             </div>
-            {% endif %}
+            {% endif %} -->
 
             {% if data.prepTime|string() != 'None'|string() and data.prepTime|string() != '' %}
             <div class="time-wrapper">
@@ -32,7 +32,7 @@
             {% endif %}
             {% if data.prepTimeSeconds|int(0) >0%}
             <div class="time-wrapper">
-                <h3 class="time-wrapper-title">Total</h3>
+                <h3 class="time-wrapper-title">Prep</h3>
                 <span class="time">{{ readable_duration(data.prepTimeSeconds|int(0)) }}</span>
             </div>
             {% endif %}
@@ -44,7 +44,7 @@
             {% endif %}
             {% if data.performTimeSeconds|int(0) >0%}
             <div class="time-wrapper">
-                <h3 class="time-wrapper-title">Total</h3>
+                <h3 class="time-wrapper-title">Cook</h3>
                 <span class="time">{{ readable_duration(data.performTimeSeconds|int(0)) }}</span>
             </div>
             {% endif %}
@@ -126,6 +126,10 @@
         {% endfor %}
         {% endif %}
     </div> -->
+
+    <div class="footer-wrapper">
+        <p>Page {{ recipeNumber }}</p>
+    </div>
 </body>
 
 </html>
